@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ntando's Portfolio</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Poppins", sans-serif;
+      background: #f8f9fa;
+      color: #333;
+      line-height: 1.6;
+    }
+
+    /* Navbar */
+    nav {
+      background: #343a40;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    nav .logo {
+      font-size: 1.4em;
+      font-weight: bold;
+    }
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 20px;
+    }
+    nav ul li a {
+      color: white;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    nav ul li a:hover {
+      color: #0dcaf0;
+    }
+    .menu-toggle {
+      display: none;
+      font-size: 1.5em;
+      cursor: pointer;
+    }
+
+    /* Sections */
+    section {
+      padding: 60px 20px;
+      max-width: 900px;
+      margin: auto;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #007bff;
+    }
+
+    /* About */
+    #about p {
+      text-align: center;
+      font-size: 1.1em;
+      color: #555;
+      max-width: 700px;
+      margin: auto;
+    }
+
+    /* Projects */
+    .project {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 10px;
+      border-bottom: 1px solid #eee;
+      flex-wrap: wrap;
+    }
+    .project a {
+      color: #007bff;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .project a:hover {
+      text-decoration: underline;
+    }
+
+    /* Contact */
+    #contact p {
+      text-align: center;
+      font-size: 1.1em;
+      color: #555;
+    }
+    #contact a {
+      color: #007bff;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    /* Admin Panel */
+    .login-section, .admin-panel {
+      text-align: center;
+      margin-top: 40px;
+    }
+    .login-section input, .admin-panel input {
+      padding: 8px;
+      margin: 5px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    .login-section button, .admin-panel button {
+      padding: 8px 15px;
+      border: none;
+      background: #007bff;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .login-section button:hover, .admin-panel button:hover {
+      background: #0056b3;
+    }
+    .admin-panel {
+      display: none;
+      background: #f1f1f1;
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 20px;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      background: #343a40;
+      color: white;
+      padding: 15px;
+      margin-top: 40px;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      nav ul {
+        flex-direction: column;
+        background: #343a40;
+        width: 100%;
+        position: absolute;
+        top: 60px;
+        left: -100%;
+        transition: 0.3s;
+      }
+      nav ul.active {
+        left: 0;
+      }
+      .menu-toggle {
+        display: block;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="logo"><i class="fas fa-user-circle"></i> Ntando</div>
+    <div class="menu-toggle" onclick="toggleMenu()"><i class="fas fa-bars"></i></div>
+    <ul id="nav-menu">
+      <li><a href="#about">About</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <section id="about">
+    <h2>About Me</h2>
+    <p>Hi, I'm <strong>Ntando</strong> — a passionate developer who loves creating smart, elegant, and user-friendly digital experiences. This portfolio showcases some of my favorite projects and ideas. Feel free to explore!</p>
+  </section>
+
+  <section id="projects">
+    <h2>My Projects</h2>
+    <div id="projects-list"></div>
+
+    <div class="login-section">
+      <h3>Admin Login</h3>
+      <input type="text" id="username" placeholder="Username">
+      <input type="password" id="password" placeholder="Password">
+      <button onclick="login()">Login</button>
+      <p id="login-message" style="color:red;"></p>
+    </div>
+
+    <div class="admin-panel" id="admin-panel">
+      <h3><i class="fas fa-tools"></i> Admin Panel</h3>
+      <input type="text" id="project-title" placeholder="Project Title">
+      <input type="url" id="project-url" placeholder="Project URL">
+      <button onclick="addProject()">Add Project</button>
+      <button style="background:#dc3545" onclick="logout()">Logout</button>
+    </div>
+  </section>
+
+  <section id="contact">
+    <h2>Contact</h2>
+    <p>Get in touch with me at <a href="mailto:ntando@example.com">ntando@example.com</a></p>
+  </section>
+
+  <footer>
+    <p>&copy; 2025 Ntando. All rights reserved.</p>
+  </footer>
+
+  <script>
+    const PROJECTS_KEY = 'ntando_projects';
+
+    function loadProjects() {
+      const projectsList = document.getElementById('projects-list');
+      projectsList.innerHTML = '';
+      const projects = JSON.parse(localStorage.getItem(PROJECTS_KEY)) || [];
+      if (projects.length === 0) {
+        projectsList.innerHTML = '<p style="text-align:center;">No projects added yet.</p>';
+      } else {
+        projects.forEach((p) => {
+          const div = document.createElement('div');
+          div.className = 'project';
+          div.innerHTML = `<span><i class="fas fa-code"></i> ${p.title}</span> <a href="${p.url}" target="_blank">View Project</a>`;
+          projectsList.appendChild(div);
+        });
+      }
+    }
+
+    function login() {
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      const message = document.getElementById('login-message');
+
+      if (username === 'Ntando' && password === 'pass2025') {
+        document.getElementById('admin-panel').style.display = 'block';
+        document.querySelector('.login-section').style.display = 'none';
+        message.textContent = '';
+      } else {
+        message.textContent = 'Invalid credentials!';
+      }
+    }
+
+    function logout() {
+      document.getElementById('admin-panel').style.display = 'none';
+      document.querySelector('.login-section').style.display = 'block';
+    }
+
+    function addProject() {
+      const title = document.getElementById('project-title').value;
+      const url = document.getElementById('project-url').value;
+
+      if (!title || !url) {
+        alert('Please enter both title and URL');
+        return;
+      }
+
+      const projects = JSON.parse(localStorage.getItem(PROJECTS_KEY)) || [];
+      projects.push({ title, url });
+      localStorage.setItem(PROJECTS_KEY, JSON.stringify(projects));
+
+      document.getElementById('project-title').value = '';
+      document.getElementById('project-url').value = '';
+      loadProjects();
+      alert('Project added successfully!');
+    }
+
+    function toggleMenu() {
+      document.getElementById('nav-menu').classList.toggle('active');
+    }
+
+    window.onload = loadProjects;
+  </script>
+</body>
+</html>
